@@ -263,9 +263,11 @@ For each enabled component, `setup.sh` appends its block to `.env`, keeps its
 password as a bcrypt `ADMIN_PASSWORD_HASH`. It also prompts for the Stripe,
 DeepInfra and Mistral API keys (blank allowed) and generates `MAUI_ENCRYPTION_KEY`.
 The model and provider settings (`DATACHAT_*`, `PROMPT_*`, `COMPLETION_*`,
-`VISION_*`, `AUDIO_*`, `WHISPER_MODEL`, `MAUI_SCHEMA`, the token costs,
-`OLLAMA_BASE_URL`) are left empty in the `# --- MAUI ---` block of `.env`: fill
-them in before the first `docker compose up -d`. maui keeps its runtime data in
+`VISION_*`, `AUDIO_*`), `MAUI_SCHEMA` and the token costs start at maui's own
+defaults (DeepInfra models, schema `public`, cost 1) in the `# --- MAUI ---`
+block of `.env`; change them as needed, but do not leave one blank: an empty
+value replaces maui's default, and an empty token cost stops maui from starting.
+`WHISPER_MODEL` and `OLLAMA_BASE_URL` may stay empty. maui keeps its runtime data in
 `./cache`, `./exports` and `./logs` in the deployment folder.
 
 ## Connecting Claude (the `mcp` service, `--mcp`)
@@ -386,7 +388,8 @@ existing deployment picks one up without touching its data volume. For `<c>` =
    `__BASE_DOMAIN__` with your domain and filling in the other `__…__` tokens:
    - mcp: `openssl rand -hex 32` for `MCP_ENCRYPTION_KEY`,
      `openssl rand -hex 16` for `MCP_DB_PASSWORD`;
-   - maui: `openssl rand -hex 32` for `MAUI_ENCRYPTION_KEY`; the admin username;
+   - maui: `openssl rand -base64 32 | tr '+/' '-_'` for `MAUI_ENCRYPTION_KEY`
+     (a Fernet key; a hex key stops maui from starting); the admin username;
      `htpasswd -nbBC 12 "" 'password' | tr -d ':\n'` for `ADMIN_PASSWORD_HASH`
      (keep the single quotes); the API keys; then the model settings;
 3. add `:docker-compose.<c>.yml` to the `COMPOSE_FILE=` line in `.env`. A

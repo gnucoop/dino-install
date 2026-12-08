@@ -301,7 +301,8 @@ if [ "$WITH_MCP" = "1" ]; then
 fi
 MAUI_ENCRYPTION_KEY=""; MAUI_ADMIN_PASSWORD_HASH=""
 if [ "$WITH_MAUI" = "1" ]; then
-  MAUI_ENCRYPTION_KEY="$(openssl rand -hex 32)"
+  # maui needs a Fernet key (32 bytes, url-safe base64), not hex.
+  MAUI_ENCRYPTION_KEY="$(openssl rand -base64 32 | tr '+/' '-_')"
   [ -n "$MAUI_ADMIN_PASSWORD" ] || MAUI_ADMIN_PASSWORD="$(openssl rand -hex 16)"
   # htpasswd emits the $2y$ prefix; $2b$ is the same algorithm and what most
   # bcrypt libraries write, so normalise to it.
